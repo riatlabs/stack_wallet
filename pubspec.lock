@@ -960,7 +960,7 @@ packages:
     source: hosted
     version: "2.0.1"
   fake_async:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: fake_async
       sha256: "5368f224a74523e8d2e7399ea1638b37aecfca824a3cc4dfdf77bf1fa905ac44"
@@ -1046,8 +1046,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "5722fb3ba05c8f52e8e0255c485ae5ea52e9a694"
-      resolved-ref: "5722fb3ba05c8f52e8e0255c485ae5ea52e9a694"
+      ref: d4852f3ebaaef20d71a8954098634af8e25c3b50
+      resolved-ref: d4852f3ebaaef20d71a8954098634af8e25c3b50
       url: "https://github.com/cypherstack/flutter_libmwc.git"
     source: git
     version: "0.1.0"

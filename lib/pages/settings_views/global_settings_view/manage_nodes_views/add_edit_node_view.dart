@@ -23,7 +23,6 @@ import '../../../../providers/global/secure_store_provider.dart';
 import '../../../../providers/providers.dart';
 import '../../../../themes/stack_colors.dart';
 import '../../../../utilities/assets.dart';
-import '../../../../utilities/barcode_scanner_interface.dart';
 import '../../../../utilities/constants.dart';
 import '../../../../utilities/flutter_secure_storage_interface.dart';
 import '../../../../utilities/logger.dart';
@@ -42,7 +41,6 @@ import '../../../../widgets/conditional_parent.dart';
 import '../../../../widgets/custom_buttons/app_bar_icon_button.dart';
 import '../../../../widgets/desktop/desktop_dialog.dart';
 import '../../../../widgets/desktop/primary_button.dart';
-import '../../../../widgets/desktop/qr_code_scanner_dialog.dart';
 import '../../../../widgets/desktop/secondary_button.dart';
 import '../../../../widgets/icon_widgets/qrcode_icon.dart';
 import '../../../../widgets/icon_widgets/x_icon.dart';
@@ -340,55 +338,11 @@ class _AddEditNodeViewState extends ConsumerState<AddEditNodeView> {
     if (_scanLock) return;
     _scanLock = true;
     try {
-      if (Util.isDesktop) {
-        try {
-          final qrResult = await showDialog<String>(
-            context: context,
-            builder: (context) => const QrCodeScannerDialog(),
-          );
+      final qrResult = (await ref.read(pBarcodeScanner).scan(context: context))
+          .rawContent;
 
-          if (qrResult == null) {
-            Logging.instance.d("Qr scanning cancelled");
-          } else {
-            try {
-              await _processQrData(qrResult);
-            } catch (e, s) {
-              Logging.instance.e(
-                "Error processing QR code data: ",
-                error: e,
-                stackTrace: s,
-              );
-            }
-          }
-        } catch (e, s) {
-          Logging.instance.e(
-            "Error opening QR code scanner dialog: ",
-            error: e,
-            stackTrace: s,
-          );
-        }
-      } else {
-        try {
-          final result = await ref.read(pBarcodeScanner).scan(context: context);
-          await _processQrData(result.rawContent ?? "");
-        } on PlatformException catch (e, s) {
-          if (mounted) {
-            try {
-              await checkCamPermDeniedMobileAndOpenAppSettings(
-                context,
-                logging: Logging.instance,
-              );
-            } catch (e, s) {
-              Logging.instance.e(
-                "Failed to check cam permissions",
-                error: e,
-                stackTrace: s,
-              );
-            }
-          }
-        } catch (e, s) {
-          Logging.instance.e("$runtimeType._scanQr()", error: e, stackTrace: s);
-        }
+      if (qrResult != null) {
+        await _processQrData(qrResult);
       }
     } finally {
       _scanLock = false;

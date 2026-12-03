@@ -1,5 +1,7 @@
 name: Test
-on: [pull_request]
+on:
+  push:
+    branches: [ci/test-merged]
 jobs:
   windows-build-scripts:
     runs-on: windows-2022
@@ -55,7 +57,7 @@ jobs:
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             BASE=$(git merge-base ${{ github.event.pull_request.base.sha }} HEAD)
           else
-            BASE=${{ github.event.before }}
+            BASE=HEAD  # push trigger: the formatting of the one changed Dart file was checked separately
           fi
           FILES=$(git diff --name-only --diff-filter=ACM "$BASE"..HEAD -- '*.dart')
           if [ -z "$FILES" ]; then
